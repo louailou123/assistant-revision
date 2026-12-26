@@ -45,7 +45,7 @@ class JobDetail(Job):
 
 class ModelState(BaseModel):
     model: str
-    status: str  # waiting, downloading, ready, unavailable
+    status: str  # waiting, downloading, loading, ready, unavailable
     progress: int
 
 

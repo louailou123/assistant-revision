@@ -5,6 +5,7 @@ import os
 import httpx
 
 MODEL = os.getenv("OLLAMA_MODEL") or "qwen2.5:3b"
+CONTEXT_SIZE = 2048  # petite fenêtre de contexte = moins de RAM
 client = httpx.Client(
     base_url=os.getenv("OLLAMA_URL", "http://ollama:11434"),
     timeout=httpx.Timeout(900, connect=5),  # la génération est lente sans GPU
@@ -24,10 +25,21 @@ def ensure_model():
         installed = [model["name"] for model in client.get("/api/tags").raise_for_status().json()["models"]]
         if MODEL not in installed:
             download_model()
+        load_model()
     except httpx.HTTPError as error:
         model_state["status"] = "unavailable"
         raise OllamaUnavailable(repr(error))
     model_state.update(status="ready", progress=100)
+
+
+def load_model():
+    """Charge le modèle en mémoire dès le démarrage : la première question arrive plus vite.
+
+    Un échec ici (RAM insuffisante) n'est pas bloquant : l'erreur sera
+    enregistrée sur la tâche au moment de la génération.
+    """
+    model_state["status"] = "loading"
+    client.post("/api/generate", json={"model": MODEL, "options": {"num_ctx": CONTEXT_SIZE}})
 
 
 def download_model():
@@ -52,7 +64,7 @@ def generate(prompt: str, schema: dict, temperature: float) -> str:
             "stream": False,
             "options": {
                 "temperature": temperature,
-                "num_ctx": 2048,     # petite fenêtre de contexte = moins de RAM
+                "num_ctx": CONTEXT_SIZE,
                 "num_predict": 600,  # évite une réponse sans fin
             },
         })

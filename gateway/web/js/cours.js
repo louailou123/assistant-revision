@@ -38,6 +38,7 @@ function modelHtml(model) {
   const text = {
     downloading: `Téléchargement du modèle ${escape(model?.model ?? "")} : ${model?.progress} %.`,
     waiting: "Le modèle démarre.",
+    loading: "Le modèle se charge en mémoire (une à deux minutes).",
     unavailable: "Le modèle ne répond pas encore. Les cours importés attendent leur tour.",
   }[model?.status] ?? "La génération est arrêtée. Les quiz déjà prêts restent utilisables.";
   return `<p role="status">${text}</p>`;
