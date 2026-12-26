@@ -77,8 +77,8 @@ def check_language(questions: list[RawQuestion], expected: str):
 
 
 def clean_choice(choice: str) -> str:
-    """Enlève une numérotation ajoutée par le modèle : « 1. Texte » devient « Texte »."""
-    return re.sub(r"^\s*(\d|[A-Da-d])[.)]\s+", "", choice).strip()
+    """Nettoie un choix écrit par le modèle : « 1. Texte, » devient « Texte »."""
+    return re.sub(r"^\s*(\d|[A-Da-d])[.)]\s+", "", choice).rstrip(" ,;\n").strip()
 
 
 def is_bad_choice(choice: str) -> bool:

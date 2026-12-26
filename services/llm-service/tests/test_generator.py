@@ -75,3 +75,8 @@ def test_prompt_language_and_length():
     assert "en français" in build_prompt("texte", "Intro", "fr")
     assert "English" in build_prompt("text", "Intro", "en")
     assert len(build_prompt("a" * 50000, "Intro", "fr")) < 4000
+
+
+def test_trailing_punctuation_is_removed_from_choices():
+    assert generator.clean_choice("Gérer les périphériques, ") == "Gérer les périphériques"
+    assert generator.clean_choice("2. Nova ;") == "Nova"

@@ -71,7 +71,7 @@ Les adresses ci-dessous passent par la gateway. Exemple : `http://localhost:8080
 
 ### Document Service
 
-Importe les PDF avec PyMuPDF, crée un extrait par page, trouve le chapitre de chaque page et détecte la langue.
+Importe les PDF avec PyMuPDF, crée un extrait par page, trouve le chapitre de chaque page et détecte la langue. Les chapitres viennent du sommaire intégré au PDF, sinon des titres « Chapitre N » du texte, sinon de blocs de 5 pages.
 
 Port interne : 8001. Base : `documents.db`. Préfixe : `/api/document`.
 
@@ -373,7 +373,7 @@ Ne pas utiliser `docker compose down -v` : cette commande efface aussi le modèl
 
 ### Lancer les tests
 
-Les 85 tests automatiques n'ont besoin ni de Docker ni d'Ollama. Sous Windows, avec Python 3.12 :
+Les 90 tests automatiques n'ont besoin ni de Docker ni d'Ollama. Sous Windows, avec Python 3.12 :
 
 ```powershell
 python -m venv .venv
@@ -423,7 +423,7 @@ PC de test : Intel Core i7-8565U, 8 Go de RAM, sans GPU.
 | Temps moyen par question | 37 s (16 questions) | environ 18 s (12 questions) |
 | Qualité | bonne, quelques erreurs | plus faible |
 
-- Le temps varie beaucoup avec la mémoire libre : de 33 s à 196 s par page de 2 questions avec le modèle 3B déjà chargé.
+- Le temps varie beaucoup avec la mémoire libre : de 33 s à 300 s par page de 2 questions avec le modèle 3B. Sur le cours de cloud, avec peu de mémoire libre : 56 s par question, soit 20 minutes pour 10 pages.
 - Les quatre services, RabbitMQ et Nginx utilisent ensemble 300 à 400 Mo.
 - Avec les images et le modèle déjà téléchargés, l'application démarre en moins d'une minute.
 
@@ -460,18 +460,19 @@ docker compose start planning-service
 
 ### Limites
 
-- **Exactitude des questions.** Le service vérifie le format et la langue, pas le fond. Sur 16 questions relues, 3 étaient ambiguës ; sur un autre cours, 1 question sur 4 était fausse. Une relecture reste nécessaire.
-- **Vitesse.** Sans GPU, il faut compter une à trois minutes par page selon la mémoire libre.
+- **Exactitude des questions.** Le service vérifie le format et la langue, pas le fond. Sur un cours de cloud de 12 pages, 15 questions sur 20 étaient utilisables, 3 ambiguës et 2 fausses. Une relecture reste nécessaire.
+- **Vitesse.** Sans GPU, il faut compter une à cinq minutes par page selon la mémoire libre.
 - **PDF scannés.** Ils sont refusés, car il n'y a pas de reconnaissance de texte.
 - **Images et schémas.** Seul le texte est utilisé.
+- **Chapitres.** Une page n'a qu'un chapitre : celui qui y occupe le plus de place. Une question peut donc porter le nom du chapitre voisin.
 - **Longues pages.** Seuls les 3 000 premiers caractères d'une page servent à la génération.
 - **Un seul étudiant.** Il n'y a pas de connexion.
 - **Sécurité.** Les identifiants de RabbitMQ sont dans le dépôt : ils conviennent à une démo locale, pas à une mise en ligne.
 
 ### Ce qui n'a pas été testé
 
-- Un vrai cours d'enseignant : les tests utilisent des PDF créés pour le projet.
-- Un long PDF avec le vrai modèle. Le choix de 10 pages réparties dans le cours est couvert par un test automatique.
+- D'autres mises en page : un seul vrai cours a été testé (12 pages, en français).
+- Un PDF de plus de 12 pages avec le vrai modèle.
 - Un cours dans une autre langue que le français ou l'anglais, par exemple l'arabe.
 - L'installation complète sur un autre PC, avec tous les téléchargements à la suite.
 
