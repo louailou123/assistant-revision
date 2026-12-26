@@ -14,6 +14,7 @@ Un message mal formé est rejeté : RabbitMQ le range dans events.errors.
 import json
 import logging
 import os
+import sqlite3
 import threading
 import time
 import uuid
@@ -112,7 +113,7 @@ def consume(queue: str, handler):
         for method, _, body in channel.consume(queue):
             try:
                 handle_message(body, handler)
-            except (ValueError, KeyError, TypeError) as error:
+            except (ValueError, KeyError, TypeError, sqlite3.IntegrityError) as error:
                 log.error("Message mal formé, envoyé dans events.errors (%r)", error)
                 channel.basic_reject(method.delivery_tag, requeue=False)
             else:
