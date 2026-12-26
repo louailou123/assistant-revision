@@ -1,4 +1,5 @@
 # Pour lancer les tests sur le PC : pip install -r requirements-dev.txt
 -r services/document-service/requirements.txt
+-r services/llm-service/requirements.txt
 pytest>=8,<10
 httpx>=0.27,<1
