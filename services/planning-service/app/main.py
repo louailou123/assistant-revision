@@ -131,7 +131,7 @@ def get_schedule():
     with connect() as db:
         rows = db.execute("""
             SELECT MAX(due_date, ?) AS day, document_id, document_title, chapter, COUNT(*) AS question_count
-            FROM cards GROUP BY 1, document_id, chapter ORDER BY 1, document_id, chapter
+            FROM cards GROUP BY 1, document_id, chapter ORDER BY 1, document_id, MIN(page)
         """, (today().isoformat(),)).fetchall()
     schedule = []
     for day, group in groupby(rows, key=lambda row: row["day"]):
@@ -151,6 +151,7 @@ def get_progress():
         cards = list(group)
         success_rate = round(100 * sum(card["last_correct"] for card in cards) / len(cards))
         chapters.append({
+            "first_page": cards[0]["page"],  # ordre du cours : « 10. » doit venir après « 2. »
             "document_id": document_id,
             "document_title": cards[0]["document_title"],
             "chapter": chapter,
@@ -159,7 +160,7 @@ def get_progress():
             "is_weak": success_rate < WEAK_BELOW,
             "pages_to_review": sorted({card["page"] for card in cards if not card["last_correct"]}),
         })
-    return sorted(chapters, key=lambda chapter: chapter["success_rate"])
+    return sorted(chapters, key=lambda chapter: (chapter["success_rate"], chapter["document_id"], chapter["first_page"]))
 
 
 @app.get("/weak-points", response_model=list[Chapter])

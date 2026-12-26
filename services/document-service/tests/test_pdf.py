@@ -1,7 +1,7 @@
 import pymupdf
 import pytest
 
-from app.pdf import UnreadablePdf, read_pdf
+from app.pdf import UnreadablePdf, chapters_from_headings, read_pdf
 from tests.conftest import ENGLISH, FRENCH, make_pdf
 
 
@@ -53,3 +53,21 @@ def test_language(text, language):
 def test_unusable_files(content, message):
     with pytest.raises(UnreadablePdf, match=message):
         read_pdf(content)
+
+
+def test_chapters_come_from_headings_when_there_is_no_table_of_contents():
+    pages = [
+        "Chapitre 1 : Le cloud\n" + FRENCH,
+        FRENCH + "\nCHAPITRE 2\nVirtualisation",       # commence en bas de page : la page reste au chapitre 1
+        FRENCH + "\nChapitre 1 montre que tout change.",  # une phrase, pas un titre
+    ]
+    assert chapters(read_pdf(make_pdf(pages))) == ["1. Le cloud", "1. Le cloud", "2. Virtualisation"]
+
+
+def test_heading_title_can_be_on_the_next_page():
+    texts = ["Chapitre 1 : A\n" + FRENCH + "\nCHAPITRE 2", "Virtualisation\n" + FRENCH]
+    assert chapters_from_headings(texts) == {1: "1. A", 2: "2. Virtualisation"}
+
+
+def test_printed_table_of_contents_is_not_a_heading():
+    assert chapters_from_headings(["Chapitre 1 : A ..... 3\nChapitre 2 : B ..... 9\n" + FRENCH]) == {}

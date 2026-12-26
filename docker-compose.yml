@@ -21,7 +21,9 @@ services:
       - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      # Simple test du port. La commande rabbitmq-diagnostics est trop lente quand la RAM
+      # manque, et peut bloquer le premier démarrage en créant .erlang.cookie avant RabbitMQ.
+      test: ["CMD", "nc", "-z", "-w", "3", "127.0.0.1", "5672"]
       <<: *health-timing
     restart: unless-stopped
 

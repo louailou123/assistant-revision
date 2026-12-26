@@ -83,3 +83,11 @@ def test_bad_event_changes_nothing(client):
     with pytest.raises(sqlite3.IntegrityError):
         quiz_completed("e1", {1: True, 2: None})
     assert client.get("/cards").json() == []
+
+
+def test_chapters_follow_the_course_order(client):
+    quiz_completed("e10", {90: False}, chapter="10. Sauvegarde")
+    quiz_completed("e2", {5: False}, chapter="2. Systèmes")
+    expected = ["2. Systèmes", "10. Sauvegarde"]
+    assert [chapter["chapter"] for chapter in client.get("/progress").json()] == expected
+    assert [chapter["chapter"] for chapter in client.get("/schedule").json()[0]["chapters"]] == expected
