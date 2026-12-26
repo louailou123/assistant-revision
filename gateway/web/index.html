@@ -4,9 +4,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Assistant de révision</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <h1>Assistant de révision</h1>
-  <p>La gateway fonctionne. La page complète arrive à l'étape 6.</p>
+  <header class="top">
+    <a class="name" href="#cours">Assistant de révision</a>
+    <nav aria-label="Navigation principale">
+      <a href="#cours">Cours</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#progression">Progression</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. Cours : importer un PDF et suivre la génération -->
+    <section id="cours" hidden>
+      <h1>Mes cours</h1>
+      <form id="import-form" class="panel">
+        <label>Fichier PDF
+          <input type="file" name="file" accept="application/pdf,.pdf" required>
+        </label>
+        <label>Titre (facultatif)
+          <input type="text" name="title" maxlength="120" placeholder="Nom du fichier par défaut">
+        </label>
+        <button>Importer le cours</button>
+        <p class="message" role="status"></p>
+      </form>
+      <div id="model-state"></div>
+      <div id="course-list"></div>
+    </section>
+
+    <!-- 2. Quiz : choisir, répondre, voir la correction -->
+    <section id="quiz" hidden>
+      <div id="quiz-setup">
+        <h1>S'entraîner</h1>
+        <div id="review-offer"></div>
+        <form id="quiz-form" class="panel">
+          <label>Cours <select name="document" required></select></label>
+          <label>Chapitre <select name="chapter"></select></label>
+          <label>Nombre de questions
+            <select name="count"><option>5</option><option>10</option><option>15</option></select>
+          </label>
+          <button>Commencer le quiz</button>
+        </form>
+        <p class="message" role="status"></p>
+      </div>
+      <div id="quiz-content"></div>
+    </section>
+
+    <!-- 3. Progression : boîtes de Leitner, points faibles, planning -->
+    <section id="progression" hidden>
+      <h1>Ma progression</h1>
+      <div id="progress-content"></div>
+    </section>
+  </main>
 </body>
 </html>

@@ -1,5 +1,13 @@
 name: assistant-revision
 
+# Contrôles rapprochés au démarrage, puis rares : ils coûtent du CPU au modèle.
+x-health-timing: &health-timing
+  start_period: 90s
+  start_interval: 3s
+  interval: 60s
+  timeout: 20s
+  retries: 3
+
 services:
   # Transporte les événements entre les services.
   rabbitmq:
@@ -14,10 +22,7 @@ services:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
-      interval: 10s
-      timeout: 10s
-      retries: 12
-      start_period: 20s
+      <<: *health-timing
     restart: unless-stopped
 
   # Importe les PDF, publie DocumentImported.
@@ -32,10 +37,7 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 15s
+      <<: *health-timing
     restart: unless-stopped
 
   # Fait tourner le modèle. Version 0.9.5 : image plus légère, suffisante sans GPU.
@@ -65,10 +67,7 @@ services:
         condition: service_started
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 15s
+      <<: *health-timing
     restart: unless-stopped
 
   # Banque de questions, quiz et correction. Publie QuizCompleted.
@@ -83,10 +82,7 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 15s
+      <<: *health-timing
     restart: unless-stopped
 
   # Points faibles et dates de révision (méthode de Leitner).
@@ -102,10 +98,7 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8004/health')"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 15s
+      <<: *health-timing
     restart: unless-stopped
 
   # Seul point d'entrée : page web et API.
