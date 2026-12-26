@@ -71,6 +71,24 @@ services:
       start_period: 15s
     restart: unless-stopped
 
+  # Banque de questions, quiz et correction. Publie QuizCompleted.
+  quiz-service:
+    build: ./services/quiz-service
+    environment:
+      RABBITMQ_URL: amqp://soa:soa@rabbitmq:5672/
+    volumes:
+      - quiz-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
   # Seul point d'entrée : page web et API.
   gateway:
     image: nginx:1.28-alpine
@@ -86,3 +104,4 @@ volumes:
   document-data:
   ollama-data:
   llm-data:
+  quiz-data:
