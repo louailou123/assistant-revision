@@ -29,9 +29,11 @@ services:
   document-service:
     build: ./services/document-service
     environment:
+      LOAD_DEMO: ${LOAD_DEMO:-true}
       RABBITMQ_URL: amqp://soa:soa@rabbitmq:5672/
     volumes:
       - document-data:/data
+      - ./data:/demo:ro
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -74,9 +76,11 @@ services:
   quiz-service:
     build: ./services/quiz-service
     environment:
+      LOAD_DEMO: ${LOAD_DEMO:-true}
       RABBITMQ_URL: amqp://soa:soa@rabbitmq:5672/
     volumes:
       - quiz-data:/data
+      - ./data:/demo:ro
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -89,10 +93,12 @@ services:
   planning-service:
     build: ./services/planning-service
     environment:
+      LOAD_DEMO: ${LOAD_DEMO:-true}
       RABBITMQ_URL: amqp://soa:soa@rabbitmq:5672/
       TIMEZONE: ${TIMEZONE:-Africa/Algiers}
     volumes:
       - planning-data:/data
+      - ./data:/demo:ro
     depends_on:
       rabbitmq:
         condition: service_healthy

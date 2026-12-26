@@ -1,8 +1,10 @@
 """Planning Service : points faibles par chapitre et dates de révision."""
+import json
 import os
 from contextlib import asynccontextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from itertools import groupby
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
@@ -14,6 +16,8 @@ from app.leitner import next_review
 
 TIMEZONE = ZoneInfo(os.getenv("TIMEZONE") or "Africa/Algiers")
 WEAK_BELOW = 60  # un chapitre est faible sous 60 % de réussite
+DEMO_DIR = Path(os.getenv("DEMO_DIR", "/demo"))
+LOAD_DEMO = os.getenv("LOAD_DEMO", "true") == "true"
 
 
 class Due(BaseModel):
@@ -78,9 +82,21 @@ def update_cards(db, event: dict):
         )
 
 
+def load_demo():
+    """Premier démarrage : rejoue des quiz des jours précédents, pour avoir des révisions à montrer."""
+    demo = DEMO_DIR / "demo" / "history.json"
+    with connect() as db:
+        is_empty = db.execute("SELECT COUNT(*) FROM cards").fetchone()[0] == 0
+        if LOAD_DEMO and is_empty and demo.exists():
+            for quiz in json.loads(demo.read_text(encoding="utf-8")):
+                day = datetime.now(TIMEZONE) - timedelta(days=quiz["days_ago"])
+                update_cards(db, {"occurred_at": day.isoformat(), "data": quiz})
+
+
 @asynccontextmanager
 async def lifespan(app):
     init_db()
+    load_demo()
     start_consumer("planning.quiz-completed", update_cards)
     yield
 

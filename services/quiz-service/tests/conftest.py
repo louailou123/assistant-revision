@@ -13,6 +13,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(main, "start_publisher", threading.Event)
     monkeypatch.setattr(main, "start_consumer", lambda queue, handler: None)
+    monkeypatch.setattr(main, "LOAD_DEMO", False)
     with TestClient(main.app, root_path="/api/quiz") as test_client:
         yield test_client
 

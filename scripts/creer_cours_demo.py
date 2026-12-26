@@ -1,4 +1,7 @@
-"""Crée data/cours_soa.pdf, un petit cours original utilisé pour la démo.
+"""Crée les deux petits cours originaux utilisés pour la démo.
+
+- data/cours_soa.pdf : chargé au premier démarrage, avec ses questions.
+- data/cours_docker.pdf : très court, à importer en direct devant le jury.
 
 Lancement : python scripts/creer_cours_demo.py
 """
@@ -7,7 +10,7 @@ from pathlib import Path
 import pymupdf
 
 # Chaque page : (chapitre, titre de la page, paragraphes)
-PAGES = [
+COURS_SOA = [
     ("1. Introduction à la SOA", "Pourquoi découper une application ?", [
         "Une application monolithique regroupe toutes ses fonctions dans un seul programme. Elle est simple à démarrer, mais chaque modification oblige à redéployer l'ensemble, et une panne dans un module peut arrêter toute l'application.",
         "L'architecture orientée services, ou SOA, découpe l'application en services. Un service est un programme autonome qui réalise une fonction métier précise, par exemple gérer les commandes ou calculer une facture.",
@@ -51,6 +54,20 @@ PAGES = [
 ]
 
 
+COURS_DOCKER = [
+    ("1. Images et conteneurs", "Images et conteneurs", [
+        "Une image Docker est un modèle en lecture seule qui contient une application et tout ce dont elle a besoin : code, bibliothèques et réglages. Elle est construite à partir d'un fichier appelé Dockerfile.",
+        "Un conteneur est une instance d'une image en cours d'exécution. On peut lancer plusieurs conteneurs à partir de la même image, et chacun est isolé des autres.",
+        "Un conteneur démarre plus vite qu'une machine virtuelle, car il partage le noyau du système hôte au lieu de démarrer un système complet.",
+    ]),
+    ("2. Volumes et Compose", "Volumes et Docker Compose", [
+        "Les fichiers écrits dans un conteneur disparaissent quand il est supprimé. Un volume garde les données en dehors du conteneur, par exemple les fichiers d'une base de données.",
+        "Docker Compose décrit plusieurs conteneurs dans un seul fichier YAML. La commande docker compose up démarre toute l'application.",
+        "Dans un même réseau Compose, un conteneur joint un autre conteneur par le nom de son service. Le nom remplace l'adresse IP, qui peut changer.",
+    ]),
+]
+
+
 def page_html(chapter, title, paragraphs):
     text = "".join(f"<p>{paragraph}</p>" for paragraph in paragraphs)
     return f"<p class='chapter'>{chapter}</p><h1>{title}</h1>{text}"
@@ -58,19 +75,23 @@ def page_html(chapter, title, paragraphs):
 
 CSS = "body {font-family: sans-serif; font-size: 14px; line-height: 1.5} .chapter {color: #555} h1 {font-size: 22px}"
 
-pdf = pymupdf.open()
-cover = pdf.new_page()
-cover.insert_htmlbox(pymupdf.Rect(60, 250, 535, 400), "<h1>Introduction à la SOA</h1><p>Cours de démonstration</p>", css=CSS)
 
-toc = []
-for chapter, title, paragraphs in PAGES:
-    page = pdf.new_page()
-    page.insert_htmlbox(pymupdf.Rect(60, 60, 535, 760), page_html(chapter, title, paragraphs), css=CSS)
-    if not toc or toc[-1][1] != chapter:
-        toc.append([1, chapter, pdf.page_count])
-pdf.set_toc(toc)
-pdf.subset_fonts()
+def create(filename, title, pages):
+    pdf = pymupdf.open()
+    cover = pdf.new_page()
+    cover.insert_htmlbox(pymupdf.Rect(60, 250, 535, 400), f"<h1>{title}</h1><p>Cours de démonstration</p>", css=CSS)
+    toc = []
+    for chapter, page_title, paragraphs in pages:
+        page = pdf.new_page()
+        page.insert_htmlbox(pymupdf.Rect(60, 60, 535, 760), page_html(chapter, page_title, paragraphs), css=CSS)
+        if not toc or toc[-1][1] != chapter:
+            toc.append([1, chapter, pdf.page_count])
+    pdf.set_toc(toc)
+    pdf.subset_fonts()
+    target = Path(__file__).parent.parent / "data" / filename
+    pdf.save(target, garbage=4, deflate=True)
+    print(f"{target} : {pdf.page_count} pages")
 
-target = Path(__file__).parent.parent / "data" / "cours_soa.pdf"
-pdf.save(target, garbage=4, deflate=True)
-print(f"{target} : {pdf.page_count} pages")
+
+create("cours_soa.pdf", "Introduction à la SOA", COURS_SOA)
+create("cours_docker.pdf", "Introduction à Docker", COURS_DOCKER)

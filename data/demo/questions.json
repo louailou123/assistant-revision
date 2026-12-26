@@ -1,0 +1,226 @@
+[
+  {
+    "document_id": 1,
+    "document_title": "Introduction à la SOA",
+    "page": 2,
+    "chapter": "1. Introduction à la SOA",
+    "questions": [
+      {
+        "question": "Que réalise un service dans une architecture SOA ?",
+        "choices": [
+          "Toutes les fonctions de l'application",
+          "Une fonction métier précise",
+          "Seulement l'affichage des pages",
+          "La sauvegarde du disque"
+        ],
+        "correct_index": 1
+      },
+      {
+        "question": "Quel est un inconvénient d'une application monolithique ?",
+        "choices": [
+          "Elle ne peut pas utiliser de base de données",
+          "Elle est impossible à démarrer",
+          "Chaque modification oblige à tout redéployer",
+          "Elle a besoin d'un courtier de messages"
+        ],
+        "correct_index": 2
+      }
+    ]
+  },
+  {
+    "document_id": 1,
+    "document_title": "Introduction à la SOA",
+    "page": 3,
+    "chapter": "1. Introduction à la SOA",
+    "questions": [
+      {
+        "question": "Que signifie le couplage faible ?",
+        "choices": [
+          "Un service connaît le moins de choses possible sur les autres",
+          "Un service regroupe des fonctions sans rapport",
+          "Les services partagent la même base de données",
+          "Les services sont écrits par la même équipe"
+        ],
+        "correct_index": 0
+      },
+      {
+        "question": "Quel principe permet à plusieurs applications d'appeler le même service ?",
+        "choices": [
+          "L'autonomie",
+          "Le couplage fort",
+          "La persistance",
+          "La réutilisation"
+        ],
+        "correct_index": 3
+      }
+    ]
+  },
+  {
+    "document_id": 1,
+    "document_title": "Introduction à la SOA",
+    "page": 4,
+    "chapter": "2. Contrats et API REST",
+    "questions": [
+      {
+        "question": "Quel format standard décrit une API REST ?",
+        "choices": [
+          "GraphQL",
+          "OpenAPI",
+          "HTML",
+          "AMQP"
+        ],
+        "correct_index": 1
+      },
+      {
+        "question": "Quel changement d'API ne casse pas les clients existants ?",
+        "choices": [
+          "Supprimer un champ",
+          "Changer le type d'un champ",
+          "Ajouter un champ facultatif",
+          "Renommer une opération"
+        ],
+        "correct_index": 2
+      }
+    ]
+  },
+  {
+    "document_id": 1,
+    "document_title": "Introduction à la SOA",
+    "page": 5,
+    "chapter": "2. Contrats et API REST",
+    "questions": [
+      {
+        "question": "Quelle méthode HTTP permet de créer une ressource ?",
+        "choices": [
+          "POST",
+          "GET",
+          "PUT",
+          "DELETE"
+        ],
+        "correct_index": 0
+      },
+      {
+        "question": "Quel code HTTP indique qu'une ressource a été créée ?",
+        "choices": [
+          "302",
+          "500",
+          "404",
+          "201"
+        ],
+        "correct_index": 3
+      }
+    ]
+  },
+  {
+    "document_id": 1,
+    "document_title": "Introduction à la SOA",
+    "page": 6,
+    "chapter": "3. Communication asynchrone",
+    "questions": [
+      {
+        "question": "Que fait l'émetteur après avoir déposé un message asynchrone ?",
+        "choices": [
+          "Il attend la réponse du service",
+          "Il s'arrête jusqu'au traitement",
+          "Il continue son travail",
+          "Il supprime la file"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "Que faut-il pour garder les messages quand le courtier redémarre ?",
+        "choices": [
+          "Une file durable et des messages persistants",
+          "Seulement une file durable",
+          "Seulement des messages persistants",
+          "Un deuxième consommateur"
+        ],
+        "correct_index": 0
+      }
+    ]
+  },
+  {
+    "document_id": 1,
+    "document_title": "Introduction à la SOA",
+    "page": 7,
+    "chapter": "3. Communication asynchrone",
+    "questions": [
+      {
+        "question": "Que se passe-t-il si le consommateur tombe en panne avant son accusé de réception ?",
+        "choices": [
+          "Le message est supprimé",
+          "Le courtier redonne le message",
+          "L'émetteur est bloqué",
+          "La file est effacée"
+        ],
+        "correct_index": 1
+      },
+      {
+        "question": "Comment un consommateur peut-il reconnaître un événement reçu deux fois ?",
+        "choices": [
+          "En comparant la taille des messages",
+          "En redémarrant le courtier",
+          "En demandant à l'émetteur",
+          "En gardant les identifiants déjà traités"
+        ],
+        "correct_index": 3
+      }
+    ]
+  },
+  {
+    "document_id": 1,
+    "document_title": "Introduction à la SOA",
+    "page": 8,
+    "chapter": "4. Données et passerelle",
+    "questions": [
+      {
+        "question": "Comment obtenir une donnée qui appartient à un autre service ?",
+        "choices": [
+          "En lisant directement sa base",
+          "En partageant une table",
+          "En appelant son API",
+          "En copiant son code"
+        ],
+        "correct_index": 2
+      },
+      {
+        "question": "Que signifie la cohérence à terme ?",
+        "choices": [
+          "Les bases contiennent la même information après un court délai",
+          "Les bases sont toujours identiques au même instant",
+          "Les données sont effacées après un délai",
+          "Une seule base contient toutes les données"
+        ],
+        "correct_index": 0
+      }
+    ]
+  },
+  {
+    "document_id": 1,
+    "document_title": "Introduction à la SOA",
+    "page": 9,
+    "chapter": "4. Données et passerelle",
+    "questions": [
+      {
+        "question": "Quel est le rôle de l'API Gateway ?",
+        "choices": [
+          "Stocker les données de tous les services",
+          "Être le point d'entrée unique de l'application",
+          "Remplacer le courtier de messages",
+          "Générer le code des services"
+        ],
+        "correct_index": 1
+      },
+      {
+        "question": "Quel est le principal défaut d'une API Gateway ?",
+        "choices": [
+          "Elle interdit l'usage de HTTP",
+          "Elle oblige à partager une base",
+          "Elle empêche de déplacer un service",
+          "Si elle s'arrête, aucun service n'est accessible"
+        ],
+        "correct_index": 3
+      }
+    ]
+  }
+]

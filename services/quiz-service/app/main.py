@@ -1,6 +1,8 @@
 """Quiz Service : banque de questions, sessions de quiz, correction et scores."""
 import json
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
@@ -9,6 +11,9 @@ from app.events import now, save_event, start_consumer, start_publisher
 from app.schemas import (
     CorrectedQuestion, CorrectedQuiz, NewQuiz, OpenQuiz, Question, QuizSummary, Submission,
 )
+
+DEMO_DIR = Path(os.getenv("DEMO_DIR", "/demo"))
+LOAD_DEMO = os.getenv("LOAD_DEMO", "true") == "true"
 
 
 def store_questions(db, data: dict):
@@ -25,9 +30,20 @@ def store_questions(db, data: dict):
         )
 
 
+def load_demo():
+    """Premier démarrage : charge des questions déjà prêtes, au cas où le modèle est lent."""
+    demo = DEMO_DIR / "demo" / "questions.json"
+    with connect() as db:
+        is_empty = db.execute("SELECT COUNT(*) FROM questions").fetchone()[0] == 0
+        if LOAD_DEMO and is_empty and demo.exists():
+            for page in json.loads(demo.read_text(encoding="utf-8")):
+                store_questions(db, page)
+
+
 @asynccontextmanager
 async def lifespan(app):
     init_db()
+    load_demo()
     stop_publisher = start_publisher()
     start_consumer("quiz.questions-generated", store_questions)
     yield

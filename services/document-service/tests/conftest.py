@@ -23,5 +23,11 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(main, "DATA_DIR", tmp_path)
     monkeypatch.setattr(main, "start_publisher", lambda: events.threading.Event())
+    monkeypatch.setattr(main, "LOAD_DEMO", False)
     with TestClient(main.app, root_path="/api/document") as test_client:
         yield test_client
+
+
+def outbox():
+    with db.connect() as connection:
+        return [dict(row) for row in connection.execute("SELECT * FROM outbox ORDER BY id")]

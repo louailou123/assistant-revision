@@ -2,17 +2,12 @@ import json
 
 import pytest
 
-from app import db, events
-from tests.conftest import FRENCH, make_pdf
+from app import events
+from tests.conftest import FRENCH, make_pdf, outbox
 
 
 def upload(client, content, name="Cours SOA.pdf", **data):
     return client.post("/documents", files={"file": (name, content, "application/pdf")}, data=data)
-
-
-def outbox():
-    with db.connect() as connection:
-        return [dict(row) for row in connection.execute("SELECT * FROM outbox ORDER BY id")]
 
 
 def test_import_stores_document_extracts_and_event(client):
