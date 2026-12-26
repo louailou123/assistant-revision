@@ -1,0 +1,102 @@
+{
+  "users": [
+    {
+      "name": "soa",
+      "password_hash": "WhfA3nmtkQLUN/sOK95GXdlF7BF4Gmj49EMgEq907J9UzaUT",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": [
+        "administrator"
+      ]
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "soa",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "events",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "llm.document-imported",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "events.errors"
+      }
+    },
+    {
+      "name": "quiz.questions-generated",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "events.errors"
+      }
+    },
+    {
+      "name": "planning.quiz-completed",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "events.errors"
+      }
+    },
+    {
+      "name": "events.errors",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "events",
+      "vhost": "/",
+      "destination": "llm.document-imported",
+      "destination_type": "queue",
+      "routing_key": "DocumentImported",
+      "arguments": {}
+    },
+    {
+      "source": "events",
+      "vhost": "/",
+      "destination": "quiz.questions-generated",
+      "destination_type": "queue",
+      "routing_key": "QuestionsGenerated",
+      "arguments": {}
+    },
+    {
+      "source": "events",
+      "vhost": "/",
+      "destination": "planning.quiz-completed",
+      "destination_type": "queue",
+      "routing_key": "QuizCompleted",
+      "arguments": {}
+    }
+  ]
+}
