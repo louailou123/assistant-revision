@@ -394,7 +394,7 @@ Faire de même dans les trois autres dossiers de `services`.
 | **Texte dans `DocumentImported`** | le LLM Service n'a pas besoin d'appeler le Document Service. En contrepartie, le message est plus gros |
 | **Nginx** | gateway légère, qui sert aussi la page web |
 | **qwen2.5:3b** | modèle de 3 milliards de paramètres, utilisable sans GPU et correct en français |
-| **Ollama 0.9.5** | image officielle bien plus légère que les plus récentes, suffisante sans GPU |
+| **Ollama 0.9.5** | version figée pour que la démo ne change pas ; le téléchargement de la 0.9.6 restait bloqué sur le PC de test |
 | **JSON imposé par un schéma** | Ollama force la structure de la réponse, puis le service vérifie le contenu et la langue |
 | **Choix mélangés par le service** | la bonne réponse n'est pas toujours à la même place |
 | **Une génération à la fois** | un seul thread lit la table `job_extracts`, qui sert de file d'attente et permet de reprendre après une panne |
