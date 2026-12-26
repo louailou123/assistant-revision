@@ -44,8 +44,9 @@ function modelHtml(model) {
   return `<p role="status">${text}</p>`;
 }
 
-function generationHtml(job, secondsPerQuestion) {
-  if (!job || job.status === "done") return "";
+function generationHtml(job, count, secondsPerQuestion) {
+  if (!job) return count ? "" : "<p>Génération en attente</p>"; // événement pas encore reçu
+  if (job.status === "done") return "";
   const finished = job.done + job.failed;
   if (finished === job.total) {
     return `<p class="error">${plural(job.failed, "page")} sans question.
@@ -85,7 +86,7 @@ export async function refreshCourses() {
         <h3>${escape(course.title)}</h3>
         <p class="soft">${plural(course.page_count, "page")} en ${LANGUAGES[course.language] ?? course.language},
           ${count ? plural(count, "question") : "aucune question"}</p>
-        ${generationHtml(job, stats?.seconds_per_question ?? 0)}
+        ${generationHtml(job, count, stats?.seconds_per_question ?? 0)}
       </div>
       ${count ? `<a class="button" href="#quiz" data-course="${course.id}">S'entraîner</a>` : ""}
     </li>`;

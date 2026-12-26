@@ -8,7 +8,7 @@ function dayName(isoDay, today) {
   const days = Math.round((new Date(isoDay) - new Date(today)) / 86400000);
   if (days === 0) return "Aujourd'hui";
   if (days === 1) return "Demain";
-  const text = new Date(isoDay + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const text = new Date(isoDay + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(" 1 ", " 1er ");
   return text[0].toUpperCase() + text.slice(1);
 }
 
@@ -17,7 +17,7 @@ function boxesHtml(cards) {
     const count = cards.filter((card) => card.box === index + 1).length;
     return `<li class="box">
       <div class="stack" aria-hidden="true">${`<span class="fiche"></span>`.repeat(Math.min(count, 12))}</div>
-      <div class="front"><strong>${count}</strong>revue après ${plural(days, "jour").replace(" ", "&nbsp;")}</div>
+      <div class="front"><strong>${count}</strong>revue après<br>${plural(days, "jour")}</div>
     </li>`;
   }).join("")}</ol>`;
 }
