@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app.generator import InvalidAnswer, build_prompt, generate_questions, parse_answer
+from app.generator import clean_choice, InvalidAnswer, build_prompt, generate_questions, parse_answer
 from tests.conftest import GOOD, raw_question
 
 
@@ -78,5 +78,5 @@ def test_prompt_language_and_length():
 
 
 def test_trailing_punctuation_is_removed_from_choices():
-    assert generator.clean_choice("Gérer les périphériques, ") == "Gérer les périphériques"
-    assert generator.clean_choice("2. Nova ;") == "Nova"
+    assert clean_choice("Gérer les périphériques, ") == "Gérer les périphériques"
+    assert clean_choice("2. Nova ;") == "Nova"
