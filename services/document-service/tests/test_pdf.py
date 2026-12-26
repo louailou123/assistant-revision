@@ -32,6 +32,13 @@ def test_almost_empty_pages_are_skipped_but_numbers_stay_correct():
     assert result["page_count"] == 4
 
 
+def test_ligatures_are_split():
+    pdf = pymupdf.open()
+    pdf.new_page().insert_htmlbox(pymupdf.Rect(50, 50, 550, 750), "Il faut modi\ufb01er le \ufb01chier. " * 10)
+    text = read_pdf(pdf.tobytes())["extracts"][0]["text"]
+    assert "modifier le fichier" in text
+
+
 @pytest.mark.parametrize("text, language", [(FRENCH, "fr"), (ENGLISH, "en")])
 def test_language(text, language):
     assert read_pdf(make_pdf([text]))["language"] == language

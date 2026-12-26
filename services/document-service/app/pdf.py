@@ -6,6 +6,8 @@ from langdetect import DetectorFactory, LangDetectException, detect
 
 DetectorFactory.seed = 0  # même texte, même résultat
 MIN_CHARACTERS = 100      # en dessous : page de titre ou image, sans intérêt pour un QCM
+# Sépare les lettres collées par certaines polices : « ﬁ » devient « fi »
+TEXT_FLAGS = pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES
 PAGES_PER_BLOCK = 5       # découpage quand le PDF n'a pas de sommaire
 
 
@@ -53,7 +55,7 @@ def read_pdf(content: bytes) -> dict:
         chapters = find_chapters(pdf)
         extracts = []
         for number, page in enumerate(pdf, start=1):
-            text = clean(page.get_text())
+            text = clean(page.get_text(flags=TEXT_FLAGS))
             if len(text) >= MIN_CHARACTERS:
                 extracts.append({"page": number, "chapter": chapters[number], "text": text})
         page_count = pdf.page_count
