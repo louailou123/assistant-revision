@@ -89,6 +89,25 @@ services:
       start_period: 15s
     restart: unless-stopped
 
+  # Points faibles et dates de révision (méthode de Leitner).
+  planning-service:
+    build: ./services/planning-service
+    environment:
+      RABBITMQ_URL: amqp://soa:soa@rabbitmq:5672/
+      TIMEZONE: ${TIMEZONE:-Africa/Algiers}
+    volumes:
+      - planning-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8004/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
   # Seul point d'entrée : page web et API.
   gateway:
     image: nginx:1.28-alpine
@@ -105,3 +124,4 @@ volumes:
   ollama-data:
   llm-data:
   quiz-data:
+  planning-data:
